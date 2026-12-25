@@ -1,17 +1,18 @@
 import csv
 import io
+import os
 import sqlite3
 from datetime import date
 from flask import Flask, Response, jsonify, render_template, request
-import os
-...
-DB_PATH = os.environ.get("DB_PATH", "database.db")
 
 app = Flask(__name__)
-DB_PATH = "database.db"
+DB_PATH = os.environ.get("DB_PATH", "database.db")
 
 
 def get_db():
+    db_dir = os.path.dirname(DB_PATH)
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -140,6 +141,7 @@ def get_budgets():
     ).fetchall()
     conn.close()
     return jsonify({"month": month, "budgets": [dict(r) for r in rows]})
+
 
 @app.route("/api/budgets", methods=["POST"])
 def save_budgets():
@@ -397,6 +399,7 @@ def export_csv():
     )
 
 
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
